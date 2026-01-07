@@ -1,16 +1,13 @@
 import NextAuth from "next-auth";
 import GitHubProvider from "next-auth/providers/github";
-import { Issuer } from "openid-client";
-
-// Prevent openid-client timeout issues
-Issuer.defaultHttpOptions = { timeout: 10000 };
 
 export const authOptions = {
   providers: [
     GitHubProvider({
       clientId: process.env.GITHUB_ID,
       clientSecret: process.env.GITHUB_SECRET,
-      httpOptions: { timeout: 10000 },
+
+      // GitHub scopes
       authorization: {
         params: {
           scope: "read:user user:email repo delete_repo",
@@ -39,7 +36,10 @@ export const authOptions = {
         token.email = profile?.email;
       }
 
-      if (user) token.id = user.id;
+      if (user?.id) {
+        token.id = user.id;
+      }
+
       return token;
     },
 
@@ -55,10 +55,10 @@ export const authOptions = {
     },
 
     async signIn({ account, profile }) {
-      // Allow all GitHub logins (no DB)
+      // Allow GitHub login only if profile is valid
       if (account?.provider === "github") {
-        if (!profile?.email && !profile?.login) {
-          console.error("GitHub user missing email or login");
+        if (!profile?.login) {
+          console.error("GitHub profile missing login");
           return false;
         }
         return true;
@@ -72,4 +72,5 @@ export const authOptions = {
 };
 
 const handler = NextAuth(authOptions);
+
 export { handler as GET, handler as POST };
