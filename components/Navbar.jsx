@@ -6,25 +6,27 @@ import Link from "next/link";
 import { ModeToggle } from "./ModeToggle";
 import AuthButtons from "./AuthButtons";
 import { Menu, X, Github } from "lucide-react";
+import { GitHubStars } from "@/components/github-stars";
+import { Button } from "./ui/button";
+import Image from "next/image";
 
 export default function Navbar() {
   const { data: session } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className=" backdrop-blur-md sticky top-0 z-50 w-full">
-      <nav className="container mx-auto flex justify-between items-center py-4 px-6">
+    <header className=" backdrop-blur-md  sticky top-0 z-50 w-full">
+      <nav className="container max-w-6xl mx-auto flex justify-between items-center py-4 px-6">
         {/* Logo */}
-        <Link
-          href="/"
-          className="font-bold text-xl flex items-center gap-2 hover:opacity-80 transition-opacity"
-        >
-          <Github className="w-6 h-6" />
-          <span className="hidden sm:inline">GitHub Repo Manager</span>
+
+        <Link href="/" className="flex gap-2 items-center">
+          <Image src="/image.png" alt="logo" width={40} height={40} />
+          <span className="hidden font-bold sm:inline text-3xl">Repo Manager</span>
         </Link>
 
         {/* Desktop Menu */}
         <div className="hidden md:flex gap-4 items-center">
+          <GitHubStars />
           <AuthButtons />
           <ModeToggle />
         </div>

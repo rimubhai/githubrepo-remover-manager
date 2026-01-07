@@ -1,10 +1,11 @@
 import "./globals.css";
-import Navbar from "./components/Navbar";
-import Providers from "./Providers";
-import { ThemeProvider } from "./components/theme-provider";
-import Footer from "./components/Footer";
+
 import { Toaster } from "sonner";
 import { JetBrains_Mono } from "next/font/google";
+import { ThemeProvider } from "@/components/theme-provider";
+import Providers from "./Providers";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -36,7 +37,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={` antialiased bg-gray-50 dark:bg-neutral-900 text-gray-900 dark:text-gray-50`}
+        className={` antialiased bg-amber-50 dark:bg-neutral-900 text-gray-900 dark:text-gray-50`}
       >
         <ThemeProvider
           attribute="class"
@@ -44,18 +45,6 @@ export default function RootLayout({ children }) {
           enableSystem
           disableTransitionOnChange
         >
-          {/* Background Patterns */}
-          <div className="  fixed inset-0 z-0 pointer-events-none">
-            <div
-              className="absolute inset-0 z-0 opacity-95 dark:hidden"
-              style={backgroundPatternStyle}
-            />
-            <div
-              className="absolute inset-0 z-0 dark:block hidden"
-              style={darkBackgroundPatternStyle}
-            />
-          </div>
-
           <Providers>
             <Navbar />
             <div className="backdrop-blur-xs">
