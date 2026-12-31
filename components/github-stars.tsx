@@ -9,10 +9,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Github } from "lucide-react";
-import { Star } from "lucide-react";
+
+interface GitHubRepoStarsResponse {
+  stargazers_count?: number;
+}
 
 export function GitHubStars() {
-  const [stars, setStars] = useState(null);
+  const [stars, setStars] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -24,7 +27,6 @@ export function GitHubStars() {
           "https://api.github.com/repos/rimu-7/githubrepo-remover-manager"
         );
 
-        // FIX: Don't throw error. If limit hit (403) or not found (404), use fallback.
         if (!res.ok) {
           console.warn(
             "GitHub API limit hit or repo not found. Using fallback."
@@ -33,19 +35,18 @@ export function GitHubStars() {
           return;
         }
 
-        const data = await res.json();
+        const data = (await res.json()) as GitHubRepoStarsResponse;
         if (!cancelled) {
-          setStars(data.stargazers_count);
+          setStars(data.stargazers_count ?? 0);
         }
-      } catch (error) {
-        // Silently handle network errors (e.g., AdBlockers)
+      } catch {
         if (!cancelled) setStars(0);
       } finally {
         if (!cancelled) setIsLoading(false);
       }
     }
 
-    fetchStars();
+    void fetchStars();
     return () => {
       cancelled = true;
     };
@@ -81,7 +82,7 @@ export function GitHubStars() {
                   Intl.NumberFormat("en-US", {
                     notation: "compact",
                     compactDisplay: "short",
-                  }).format(stars || 0)
+                  }).format(stars ?? 0)
                 )}
               </span>
             </a>
@@ -91,7 +92,7 @@ export function GitHubStars() {
         <TooltipContent className="font-medium">
           {isLoading
             ? "Loading..."
-            : `${(stars || 0).toLocaleString()} stars on GitHub`}
+            : `${(stars ?? 0).toLocaleString()} stars on GitHub`}
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

@@ -1,13 +1,12 @@
-import NextAuth from "next-auth";
+import NextAuth, { type NextAuthOptions } from "next-auth";
 import GitHubProvider from "next-auth/providers/github";
 
-export const authOptions = {
+export const authOptions: NextAuthOptions = {
   providers: [
     GitHubProvider({
-      clientId: process.env.GITHUB_ID,
-      clientSecret: process.env.GITHUB_SECRET,
-
-      // GitHub scopes
+      clientId: process.env.GITHUB_ID ?? "",
+      clientSecret: process.env.GITHUB_SECRET ?? "",
+      issuer: "https://github.com/login/oauth",
       authorization: {
         params: {
           scope: "read:user user:email repo delete_repo",
@@ -17,8 +16,8 @@ export const authOptions = {
   ],
 
   pages: {
-    signIn: "/login",
-    error: "/auth/error",
+    signIn: "/",
+    error: "/",
   },
 
   session: {
@@ -55,7 +54,6 @@ export const authOptions = {
     },
 
     async signIn({ account, profile }) {
-      // Allow GitHub login only if profile is valid
       if (account?.provider === "github") {
         if (!profile?.login) {
           console.error("GitHub profile missing login");
@@ -68,7 +66,7 @@ export const authOptions = {
   },
 
   secret: process.env.NEXTAUTH_SECRET,
-  debug: process.env.NODE_ENV === "development",
+  debug: false,
 };
 
 const handler = NextAuth(authOptions);

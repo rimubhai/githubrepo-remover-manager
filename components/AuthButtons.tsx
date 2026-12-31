@@ -22,26 +22,14 @@ export default function AuthButtons() {
   };
 
   const handleSignOut = async () => {
+    setIsLoading(true);
     try {
-      if (session?.user) {
-        // Optional: Log the logout action
-        await fetch("/api/logAction", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            user: { ...session.user },
-            action: "logout",
-          }),
-        });
-      }
-    } catch (err) {
-      console.error("Error logging logout:", err);
-    } finally {
       await signOut({ callbackUrl: "/" });
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  // 1. Loading State
   if (status === "loading" || isLoading) {
     return (
       <Button disabled variant="outline" className="gap-2 rounded-md px-3">
@@ -51,12 +39,10 @@ export default function AuthButtons() {
     );
   }
 
-  // 2. Logged In State
   if (session?.user) {
     return (
       <TooltipProvider>
         <div className="flex items-center gap-2">
-          {/* Dashboard Button */}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -76,7 +62,6 @@ export default function AuthButtons() {
             <TooltipContent>Go to Dashboard</TooltipContent>
           </Tooltip>
 
-          {/* Logout Button */}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -96,7 +81,6 @@ export default function AuthButtons() {
     );
   }
 
-  // 3. Logged Out State (Clean GitHub Button)
   return (
     <Button
       onClick={handleGitHubLogin}
@@ -104,7 +88,7 @@ export default function AuthButtons() {
       variant="outline"
       size="sm"
       className="group flex py-2 items-center gap-2 border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-all duration-300"
-      >
+    >
       <Github className="h-4 w-4" />
       Sign in with GitHub
     </Button>

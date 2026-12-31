@@ -3,6 +3,13 @@
 import { motion } from "framer-motion";
 import { Star, GitFork, Calendar, HardDrive } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { GitHubRepo } from "@/types/github";
+
+interface RepoCardProps {
+  repo?: GitHubRepo;
+  isSelected: boolean;
+  onSelect: () => void;
+}
 
 /** Loading skeleton placeholder for repos */
 export function RepoSkeleton() {
@@ -22,7 +29,7 @@ export function RepoSkeleton() {
 }
 
 /** Repo card displaying repo data */
-export default function RepoCard({ repo, isSelected, onSelect }) {
+export default function RepoCard({ repo, isSelected, onSelect }: RepoCardProps) {
   if (!repo) return <RepoSkeleton />;
 
   return (
@@ -30,9 +37,7 @@ export default function RepoCard({ repo, isSelected, onSelect }) {
       layout
       onClick={onSelect}
       className={`p-5 rounded-2xl border backdrop-blur-sm cursor-pointer transition-all ${
-        isSelected
-          ? "bg-red-100 border-red-400  dark:bg-red-950"
-          : ""
+        isSelected ? "bg-red-100 border-red-400 dark:bg-red-950" : ""
       }`}
     >
       <h2 className="font-semibold text-lg mb-2">{repo.name}</h2>
