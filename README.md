@@ -174,7 +174,7 @@ types/
 
 ## License
 
-MIT — built by [rimubhai](https://rimubhai.dev).
+[Apache License 2.0](./LICENSE) — Copyright 2026 [rimubhai](https://rimubhai.dev).
 
 ## Contact
 
