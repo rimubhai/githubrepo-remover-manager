@@ -5,7 +5,7 @@
 A keyboard-first, server-secured **GitHub Fleet Control Plane** built with **Next.js 16**, **TypeScript**, **Better Auth**, and **shadcn/ui**. Audit up to 1,000 repositories, toggle visibility (`Public` / `Private`), archive or unarchive, download mirror backup scripts (`.sh`), and execute staged bulk deletions — with **zero database** and **zero tokens exposed to the browser**.
 
 - **Live:** [githubrepo-remover-manager.vercel.app](https://githubrepo-remover-manager.vercel.app)
-- **Author:** [rimubhai](https://rimubhai.dev) · [@rimubhai_](https://x.com/rimubhai_)
+- **Author:** [rimubhai](https://rimubhai.dev) · [@rimubhai\_](https://x.com/rimubhai_)
 
 ![Dashboard Screenshot](./dashboard.png)
 
@@ -104,18 +104,18 @@ pnpm lint       # Run ESLint
 
 ## Keyboard Shortcuts (`/dashboard`)
 
-| Key | Action |
-| --- | --- |
-| `/` | Focus search bar |
-| `j` / `k` | Move cursor down / up |
-| `x` | Toggle selection on active row |
-| `Shift + Click` | Select a range of repositories |
-| `Enter` | Open repository inspector |
-| `U` | Make selected / inspected repos **Public** |
-| `P` | Make selected / inspected repos **Private** |
-| `A` | **Archive / Unarchive** selected / inspected repos |
-| `Backspace` | Open deletion staging dialog |
-| `Esc` | Blur search → close filters → close inspector → clear selection |
+| Key             | Action                                                          |
+| --------------- | --------------------------------------------------------------- |
+| `/`             | Focus search bar                                                |
+| `j` / `k`       | Move cursor down / up                                           |
+| `x`             | Toggle selection on active row                                  |
+| `Shift + Click` | Select a range of repositories                                  |
+| `Enter`         | Open repository inspector                                       |
+| `U`             | Make selected / inspected repos **Public**                      |
+| `P`             | Make selected / inspected repos **Private**                     |
+| `A`             | **Archive / Unarchive** selected / inspected repos              |
+| `Backspace`     | Open deletion staging dialog                                    |
+| `Esc`           | Blur search → close filters → close inspector → clear selection |
 
 ---
 
@@ -180,5 +180,5 @@ types/
 
 - **Website:** [rimubhai.dev](https://rimubhai.dev)
 - **GitHub:** [@rimubhai](https://github.com/rimubhai)
-- **X:** [@rimubhai_](https://x.com/rimubhai_)
+- **X:** [@rimubhai\_](https://x.com/rimubhai_)
 - **Email:** [rimux0x@proton.me](mailto:rimux0x@proton.me) · [rimu_mutasim@yahoo.com](mailto:rimu_mutasim@yahoo.com)
