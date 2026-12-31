@@ -1,96 +1,101 @@
 "use client";
 
-import { useSession, signIn, signOut } from "next-auth/react";
-import { Loader2, Github, LogOut, LayoutDashboard } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Loader2, Github, LogOut, LayoutDashboard } from "lucide-react";
+import { toast } from "next-toast";
+import { signIn, signOut, useSession } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
 export default function AuthButtons() {
-  const { data: session, status } = useSession();
+  const { data: session, isPending } = useSession();
   const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const handleGitHubLogin = async () => {
     setIsLoading(true);
-    await signIn("github", { callbackUrl: "/dashboard" });
+    try {
+      await signIn.social({
+        provider: "github",
+        callbackURL: "/dashboard",
+      });
+    } catch (err) {
+      console.error("GitHub sign-in error:", err);
+      toast.error("Failed to start GitHub sign-in.");
+      setIsLoading(false);
+    }
   };
 
   const handleSignOut = async () => {
     setIsLoading(true);
     try {
-      await signOut({ callbackUrl: "/" });
+      await signOut({
+        fetchOptions: {
+          onSuccess: () => {
+            toast.success("Signed out successfully");
+            router.push("/");
+            router.refresh();
+          },
+          onError: () => {
+            toast.error("Failed to sign out. Please try again.");
+          },
+        },
+      });
     } finally {
       setIsLoading(false);
     }
   };
 
-  if (status === "loading" || isLoading) {
+  if (isPending || isLoading) {
     return (
-      <Button disabled variant="outline" className="gap-2 rounded-md px-3">
-        <Loader2 className="h-4 w-4 animate-spin" />
-        <span>Please wait...</span>
+      <Button disabled variant="outline" size="sm" className="gap-2">
+        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        <span className="hidden sm:inline">Loading...</span>
       </Button>
     );
   }
 
   if (session?.user) {
     return (
-      <TooltipProvider>
-        <div className="flex items-center gap-2">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className="group flex py-2 items-center gap-2 border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-all duration-300"
-                asChild
-              >
-                <Link href="/dashboard" className="flex items-center gap-2">
-                  <LayoutDashboard className="h-4 w-4 text-indigo-500" />
-                  <span className="font-medium">
-                    {session.user.name?.split(" ")[0] || "Dashboard"}
-                  </span>
-                </Link>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Go to Dashboard</TooltipContent>
-          </Tooltip>
+      <div className="flex items-center gap-2">
+        <Button variant="default" size="sm" asChild className="gap-2">
+          <Link href="/dashboard">
+            <LayoutDashboard className="h-3.5 w-3.5" />
+            <span>Dashboard</span>
+          </Link>
+        </Button>
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className="group flex py-2 text-white items-center gap-2 border-zinc-200 dark:border-zinc-800 bg-red-500 dark:bg-red-500 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-all duration-300"
-                onClick={handleSignOut}
-              >
-                <LogOut className="h-4 w-4" />
-                <span className="sr-only">Logout</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Sign out</TooltipContent>
-          </Tooltip>
-        </div>
-      </TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              onClick={() => void handleSignOut()}
+              aria-label="Sign out"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Sign out</TooltipContent>
+        </Tooltip>
+      </div>
     );
   }
 
   return (
     <Button
-      onClick={handleGitHubLogin}
-      disabled={isLoading}
-      variant="outline"
+      onClick={() => void handleGitHubLogin()}
       size="sm"
-      className="group flex py-2 items-center gap-2 border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-all duration-300"
+      className="gap-2"
     >
-      <Github className="h-4 w-4" />
-      Sign in with GitHub
+      <Github className="h-3.5 w-3.5" />
+      <span>Sign in</span>
     </Button>
   );
 }

@@ -24,6 +24,8 @@ export interface GitHubRepo {
   created_at: string;
   updated_at: string;
   pushed_at: string | null;
+  topics?: string[];
+  default_branch?: string;
   permissions?: GitHubPermissions;
 }
 
@@ -34,9 +36,38 @@ export interface GitHubDeleteResult {
 
 export interface GitHubDeleteRequest {
   repos: string[];
-  accessToken?: string;
 }
 
 export interface GitHubDeleteResponse {
   results: GitHubDeleteResult[];
+}
+
+export interface GitHubVisibilityRequest {
+  repos: string[];
+  private: boolean;
+}
+
+export interface GitHubVisibilityResult {
+  repo: string;
+  status: number;
+  private?: boolean;
+}
+
+export interface GitHubVisibilityResponse {
+  results: GitHubVisibilityResult[];
+}
+
+export interface GitHubArchiveRequest {
+  repos: string[];
+  archived: boolean;
+}
+
+export interface GitHubArchiveResult {
+  repo: string;
+  status: number;
+  archived?: boolean;
+}
+
+export interface GitHubArchiveResponse {
+  results: GitHubArchiveResult[];
 }

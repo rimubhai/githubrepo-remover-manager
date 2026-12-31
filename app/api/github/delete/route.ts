@@ -1,46 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
-import type {
-  GitHubDeleteRequest,
-  GitHubDeleteResult,
-} from "@/types/github";
+import { deleteGitHubRepos } from "@/lib/github";
+import { withGitHubAuth } from "@/lib/github/guard";
+import { deleteRequestSchema } from "@/lib/github/validators";
 
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json()) as Partial<GitHubDeleteRequest>;
-    const { repos, accessToken } = body;
+    const authResult = await withGitHubAuth(req, { mutate: true });
+    if (!authResult.ok) return authResult.response;
 
-    if (!accessToken) {
+    const rawBody: unknown = await req.json().catch(() => null);
+    const parsed = deleteRequestSchema.safeParse(rawBody);
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Missing access token" },
-        { status: 401 }
-      );
-    }
-
-    if (!Array.isArray(repos) || repos.length === 0) {
-      return NextResponse.json(
-        { error: "Missing repositories list" },
+        { error: parsed.error.issues[0]?.message ?? "Invalid request payload" },
         { status: 400 }
       );
     }
 
-    const results: GitHubDeleteResult[] = [];
-
-    for (const fullName of repos) {
-      const response = await fetch(`https://api.github.com/repos/${fullName}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          Accept: "application/vnd.github+json",
-        },
-      });
-      results.push({ repo: fullName, status: response.status });
-    }
-
-    return NextResponse.json({ results });
+    const { results, rateLimit } = await deleteGitHubRepos(
+      authResult.ctx.accessToken,
+      parsed.data.repos
+    );
+    return NextResponse.json({ results, rateLimit });
   } catch (error) {
-    console.error(error);
+    console.error("Failed to delete repositories:", error);
     return NextResponse.json(
-      { error: "Failed to delete repos" },
+      { error: "Failed to delete repositories" },
       { status: 500 }
     );
   }

@@ -1,49 +1,43 @@
-
-# GitHub Repository Manager
+# GitHub Repo Manager
 
 ![GitHub Repo Manager Banner](./banner.png)
 
-A secure, powerful, and developer-friendly dashboard to manage your GitHub repositories. Quickly view, analyze, and delete repositories in bulk, all while keeping your credentials safe via GitHub OAuth.
+A keyboard-first, server-secured **GitHub Fleet Control Plane** built with **Next.js 16**, **TypeScript**, **Better Auth**, and **shadcn/ui**. Audit up to 1,000 repositories, toggle visibility (`Public` / `Private`), archive or unarchive, download mirror backup scripts (`.sh`), and execute staged bulk deletions — with **zero database** and **zero tokens exposed to the browser**.
 
----
-
-## Table of Contents
-
-- [Features](#features)  
-- [Demo](#demo)  
-- [Getting Started](#getting-started)  
-- [Usage](#usage)  
-- [Technologies](#technologies)  
-- [Folder Structure](#folder-structure)  
-- [Security & Privacy](#security--privacy)  
-- [Contributing](#contributing)  
-- [License](#license)  
-
----
-
-## Features
-
-- **Repository Overview** – View all your repositories with metrics like stars, forks, size, and creation date.  
-- **Safe Bulk Deletion** – Select multiple repositories and delete them securely with confirmation prompts.  
-- **Smart Selection** – Pick single or multiple repositories effortlessly.  
-- **Analytics Dashboard** – Visualize repository stats and growth trends at a glance.  
-- **Sorting** – Sort repositories from latest to oldest or vice versa.  
-- **Skeleton Loading** – Smooth loading experience with placeholders while data loads.  
-- **OAuth Secure** – All actions occur via GitHub OAuth. Your credentials are never stored.  
-- **Team Friendly** – Ideal for developers and teams managing multiple repositories.  
-- **Dark Mode Support** – Fully responsive and visually adaptive to dark/light themes.  
-- **Fast Navigation** – Navigate between dashboard, features, and repositories easily.  
-
----
-
-## Demo
-
-> **Note:** Replace with your live URL or screenshots.
-
-- [Live Demo](https://githubrepo-remover-manager.vercel.app)  
-- Screenshot:
+- **Live:** [githubrepo-remover-manager.vercel.app](https://githubrepo-remover-manager.vercel.app)
+- **Author:** [rimubhai](https://rimubhai.dev) · [@rimubhai_](https://x.com/rimubhai_)
 
 ![Dashboard Screenshot](./dashboard.png)
+
+---
+
+## Key Features
+
+- **Unified Control-Plane Workbench (`/dashboard`):** Full-viewport `h-dvh` shell separated from marketing routes, with deep carbon obsidian (dark) and warm drafting paper (light) themes.
+- **Virtualized at Scale:** Uses `@tanstack/react-virtual` to smoothly render 1,000+ repositories (`44px` compact desktop rows, spacious `76px` two-line mobile rows).
+- **Smart Hygiene Presets:** One-click filtering for `All`, `Stale (> 1 yr)`, `0-star forks`, `Heavy (> 50 MB)`, `Empty (0 KB)`, `Portfolio gaps`, `Read-only`, `Archived`, `Public`, and `Private` — plus live language facets with GitHub color dots.
+- **Bulk & Single Operations:**
+  - Toggle **Public / Private** visibility with optimistic updates and rollback.
+  - **Archive / Unarchive** repositories with one-click **Undo** toasts powered by [`next-toast`](https://github.com/rimubhai/next-toast).
+  - **Staged Bulk Deletion** modal listing exact `owner/repo` targets, reclaimed storage, star warnings, a **Copy** button for the confirmation phrase, and a zero-server **`backup.sh`** (`git clone --mirror`) generator.
+- **Slide-Over Inspector:** Click any repository to inspect metrics, metadata, branch, admin permissions, quick actions, and a scoped danger zone.
+- **Keyboard-First & URL-Synced:** Filters sync to query params (`?preset=&q=&lang=&sort=`). Supports `j`/`k`, `x`, `Shift+Click` range select, `/`, `Enter`, `P`, `U`, `A`, `Backspace`, and `Esc`.
+- **Live Interactive Sandbox (`/`):** Test selection, presets, visibility, archive, and the delete staging dialog on mock data before signing in.
+- **Live GitHub API Quota:** Displays `X-RateLimit-Remaining / Limit` directly inside the telemetry ribbon.
+- **JSON Export:** Download metadata backups of selected or filtered repositories.
+
+---
+
+## Security Architecture
+
+- **Stateless Auth (No Database):** Uses **Better Auth** with encrypted `JWE` session cookies (`httpOnly`, `SameSite=Lax`, `Secure` in production) and `AES-256-GCM` encrypted OAuth account cookies.
+- **Zero Client Token Exposure:** Every GitHub API request executes strictly inside Next.js Server Components and Route Handlers.
+- **Hardened API Guard (`lib/github/guard.ts`):**
+  - `Origin` / `Sec-Fetch-Site` CSRF protection on all mutating routes.
+  - Per-user sliding-window rate limiting on mutations.
+  - Strict **Zod** runtime validation (`owner/repo` regex, batch cap of 50).
+- **Bounded Concurrency (`lib/github/batch.ts`):** Executes mutations with `concurrency = 5` and automatic `429` / `503` `Retry-After` backoff.
+- **HTTP Security Headers (`next.config.ts`):** Configured with `CSP`, `HSTS`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `Permissions-Policy`.
 
 ---
 
@@ -51,185 +45,140 @@ A secure, powerful, and developer-friendly dashboard to manage your GitHub repos
 
 ### Prerequisites
 
-- Node.js  
-- npm or yarn
-- GitHub OAuth App credentials ([create one here](https://github.com/settings/developers))  
+- Node.js 20+
+- `pnpm`
+- A [GitHub OAuth App](https://github.com/settings/developers)
 
-### Installation
-
-1. Clone the repository:
+### 1. Clone & Install
 
 ```bash
-git clone https://github.com/rimu-7/githubrepo-remover-manager.git
+git clone https://github.com/rimubhai/githubrepo-remover-manager.git
 cd githubrepo-remover-manager
-```
-
-2. Install dependencies:
-
-```bash
-npm install
-# or
-yarn install
-#or
 pnpm install
 ```
 
-3. Create a `.env.local` file and add your GitHub OAuth credentials:
+### 2. Configure Environment Variables
+
+Create a `.env.local` file in the project root:
 
 ```env
-GITHUB_ID=your_github_client_id
-GITHUB_SECRET=your_github_client_secret
-NEXTAUTH_SECRET=your_random_secret_key
-NEXTAUTH_URL=http://localhost:3000
+GITHUB_ID=your_github_oauth_client_id
+GITHUB_SECRET=your_github_oauth_client_secret
+BETTER_AUTH_SECRET=your_generated_32_plus_char_secret
+BETTER_AUTH_URL=http://localhost:3000
 ```
 
----
-
-### Run Locally
+Generate `BETTER_AUTH_SECRET`:
 
 ```bash
-npm run dev
-# or
-yarn dev
-#or 
+openssl rand -base64 32
+```
+
+Set your GitHub OAuth App **Authorization callback URL** to:
+
+```text
+http://localhost:3000/api/auth/callback/github
+```
+
+For production, set `BETTER_AUTH_URL=https://your-domain.com` and update the GitHub callback URL accordingly.
+
+### 3. Run Locally
+
+```bash
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000).
 
----
+### Scripts
 
-## Usage
-
-1. Sign in with GitHub.
-2. Browse your repositories on the dashboard.
-3. Select single or multiple repositories.
-4. Click the **Delete Selected** button to remove repositories safely.
-5. View stars, forks, size, and creation date directly on each repository card.
-6. Sort repositories by latest/oldest for better management.
-
----
-
-## Technologies
-
-* [Next.js 15](https://nextjs.org/) – React framework for server-side rendering and routing
-* [NextAuth.js](https://next-auth.js.org/) – Authentication via GitHub OAuth
-* [React](https://reactjs.org/) – UI library
-* [TailwindCSS](https://tailwindcss.com/) – Utility-first CSS framework
-* [Shadcn/ui](https://ui.shadcn.com/) – Prebuilt UI components
-* [Framer Motion](https://www.framer.com/motion/) – Animations and transitions
-* [Sonner](https://github.com/lukasbach/sonner) – Toast notifications
-
----
-
-## Folder Structure
-
-
-```
-.
-├── app
-│   ├── api
-│   │   ├── auth
-│   │   │   └── [...nextauth]
-│   │   └── github
-│   │       └── delete
-│   ├── components
-│   │   ├── AuthButtons.jsx
-│   │   ├── Dashborad.jsx
-│   │   ├── Features.jsx
-│   │   ├── Footer.jsx
-│   │   ├── ModeToggle.jsx
-│   │   ├── Navbar.jsx
-│   │   ├── RepoCard.jsx
-│   │   └── theme-provider.jsx
-│   ├── dashboard
-│   │   └── page.jsx
-│   ├── favicon.ico
-│   ├── globals.css
-│   ├── layout.js
-│   ├── page.js
-│   ├── privacy
-│   │   └── page.jsx
-│   ├── Providers.js
-│   └── terms
-│       └── page.jsx
-├── banner.png
-├── components
-│   └── ui
-│       ├── accordion.jsx
-│       ├── badge.jsx
-│       ├── button.jsx
-│       ├── card.jsx
-│       ├── dropdown-menu.jsx
-│       ├── separator.jsx
-│       ├── switch.jsx
-│       ├── tabs.jsx
-│       └── tooltip.jsx
-├── components.json
-├── dashboard.png
-├── eslint.config.mjs
-├── jsconfig.json
-├── lib
-│   ├── fonts.js
-│   └── utils.js
-├── next.config.mjs
-├── package.json
-├── pnpm-lock.yaml
-├── postcss.config.mjs
-├── public
-│   ├── file.svg
-│   ├── globe.svg
-│   ├── next.svg
-│   ├── vercel.svg
-│   └── window.svg
-└── README.md
-
-15 directories, 42 files
-
+```bash
+pnpm dev        # Start dev server (Turbopack)
+pnpm build      # Production build
+pnpm start      # Start production server
+pnpm typecheck  # Strict TypeScript check (tsc --noEmit)
+pnpm lint       # Run ESLint
 ```
 
 ---
 
-## Security & Privacy
+## Keyboard Shortcuts (`/dashboard`)
 
-* **OAuth Secure:** The app never stores GitHub credentials.
-* **Safe Deletion:** Confirmation prompts prevent accidental repository deletion.
-* **Local Processing:** All data is fetched directly from GitHub’s API; nothing is saved to the server.
+| Key | Action |
+| --- | --- |
+| `/` | Focus search bar |
+| `j` / `k` | Move cursor down / up |
+| `x` | Toggle selection on active row |
+| `Shift + Click` | Select a range of repositories |
+| `Enter` | Open repository inspector |
+| `U` | Make selected / inspected repos **Public** |
+| `P` | Make selected / inspected repos **Private** |
+| `A` | **Archive / Unarchive** selected / inspected repos |
+| `Backspace` | Open deletion staging dialog |
+| `Esc` | Blur search → close filters → close inspector → clear selection |
 
 ---
 
-## Contributing
+## Project Structure
 
-1. Fork the repository.
-2. Create a feature branch: `git checkout -b feature/my-feature`
-3. Commit your changes: `git commit -m "Add some feature"`
-4. Push to branch: `git push origin feature/my-feature`
-5. Open a Pull Request
+```text
+app/
+├── layout.tsx                        # Geist + JetBrains Mono, ThemeProvider, <NextToast />
+├── globals.css                       # Unified OKLCH tokens, .instrument-frame, patterns
+├── (marketing)/                      # Navbar + Footer layout
+│   ├── page.tsx                      # Editorial hero, live sandbox, security circuit, click delta
+│   ├── privacy/page.tsx              # Auditable privacy & OAuth scope specification
+│   └── terms/page.tsx                # Terms of service
+├── (app)/                            # Full-viewport h-dvh workbench layout (no Footer)
+│   └── dashboard/page.tsx            # Server auth check + initial repo & quota fetch
+└── api/
+    ├── auth/[...all]/route.ts        # Better Auth catch-all handler
+    └── github/
+        ├── repos/route.ts            # GET: paginated repo fetch + rate limit
+        ├── visibility/route.ts       # PATCH: bulk/single public/private toggle
+        ├── archive/route.ts          # PATCH: bulk/single archive/unarchive
+        └── delete/route.ts           # POST: bulk/single permanent deletion
+
+components/
+├── dashboard/                        # DashboardShell, TelemetryRibbon, FacetSidebar, RepoTable,
+│                                     # RepoRow, RepoInspector, FloatingActionDock, BulkDeleteDialog
+├── landing/                          # RailSection, HeroWorkbench, InteractiveDemo, CapabilityGrid,
+│                                     # SecurityCircuit, ClickDeltaCalculator, PreFlightFaq
+└── ui/                               # shadcn/ui TSX primitives
+
+hooks/                                # useRepoFilters, useRepoSelection, useRepoMutations
+lib/
+├── auth.ts                           # Better Auth stateless config
+├── auth-client.ts                    # Better Auth React client
+├── github.ts                         # Server-only GitHub REST operations
+├── github/                           # guard.ts, validators.ts, batch.ts
+├── language-colors.ts                # GitHub language colors & formatters
+└── utils.ts                          # cn() helper
+types/
+└── github.ts                         # Shared strict TypeScript DTOs
+```
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router, Turbopack), React 19
+- **Language:** TypeScript 5.9 (strict mode)
+- **Auth:** Better Auth (GitHub OAuth, stateless JWE + AES-256-GCM)
+- **Validation:** Zod
+- **UI:** Tailwind CSS v4, shadcn/ui, Radix UI, Lucide Icons
+- **Virtualization:** `@tanstack/react-virtual`
+- **Notifications:** [`next-toast`](https://github.com/rimubhai/next-toast)
 
 ---
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
-
----
+MIT — built by [rimubhai](https://rimubhai.dev).
 
 ## Contact
 
-* GitHub: [rimu-7](https://github.com/rimu-7)
-* Email: [rimux0x@proton.me](mailto:rimux0x@proton.me)
-
----
-
-```
-
----
-
-This README.md is **professional, readable, and complete**, covering:  
-
-- Features, usage, and setup instructions  
-- Clear folder structure  
-- Security emphasis  
-- Contribution guidelines  
-
----
+- **Website:** [rimubhai.dev](https://rimubhai.dev)
+- **GitHub:** [@rimubhai](https://github.com/rimubhai)
+- **X:** [@rimubhai_](https://x.com/rimubhai_)
+- **Email:** [rimux0x@proton.me](mailto:rimux0x@proton.me) · [rimu_mutasim@yahoo.com](mailto:rimu_mutasim@yahoo.com)
